@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { OptimizeLayoutOutput } from '@/ai/flows/optimize-layout-with-ai';
 import { optimizeLayout } from '@/ai/flows/optimize-layout-with-ai';
 import { Button } from '@/components/ui/button';
@@ -30,7 +30,7 @@ export default function ProposalDashboard() {
   const [logo, setLogo] = useState<string | null>(null);
   const [optimizationResult, setOptimizationResult] = useState<OptimizeLayoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedLayout, setSelectedLayout] = useState<string | null>(layoutOptions[0].id);
+  const [selectedLayout, setSelectedLayout] = useState<string>(layoutOptions[0].id);
   const [fileName, setFileName] = useState<string | null>(null);
   const { toast } = useToast();
   
@@ -116,6 +116,11 @@ export default function ProposalDashboard() {
       reader.readAsDataURL(file);
     }
   };
+
+  const proposalToPrint = useMemo(() => {
+    return <PrintableView layoutId={selectedLayout} proposalContent={optimizationResult?.generatedContent ?? ''} logo={logo} />;
+  }, [selectedLayout, optimizationResult, logo]);
+
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -262,7 +267,7 @@ export default function ProposalDashboard() {
       </div>
 
       <div className="hidden printable">
-        {selectedLayout && <PrintableView layoutId={selectedLayout} proposalContent={optimizationResult?.generatedContent || ''} logo={logo} />}
+        {proposalToPrint}
       </div>
     </div>
   );
