@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import type { OptimizeLayoutOutput } from '@/ai/flows/optimize-layout-with-ai';
 import { optimizeLayout } from '@/ai/flows/optimize-layout-with-ai';
 import { Button } from '@/components/ui/button';
@@ -37,6 +37,16 @@ export default function ProposalDashboard() {
   const [selectedLayout, setSelectedLayout] = useState<string>(layoutOptions[0].id);
   const [fileName, setFileName] = useState<string | null>(null);
   const { toast } = useToast();
+  const shouldPrintRef = useRef(false);
+
+  useEffect(() => {
+    // Quando o resultado da otimização estiver pronto e a impressão for solicitada,
+    // acionamos a janela de impressão.
+    if (shouldPrintRef.current && optimizationResult) {
+      handlePrint();
+      shouldPrintRef.current = false; // Reseta o gatilho
+    }
+  }, [optimizationResult]);
   
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -79,7 +89,7 @@ export default function ProposalDashboard() {
     }
   };
 
-  const handleOptimize = async () => {
+  const handleOptimizeAndPrint = async () => {
     if (!proposalContent.trim() && !serviceDescription.trim()) {
       toast({
         variant: 'destructive',
@@ -97,18 +107,25 @@ export default function ProposalDashboard() {
         serviceDescription,
         layoutOptions: layoutOptions.map(o => o.name),
       });
+      
       setOptimizationResult(result);
       const recommendedOption = layoutOptions.find(o => o.name === result.optimalLayout);
+      
       if (recommendedOption) {
         setSelectedLayout(recommendedOption.id);
          setTimeout(() => {
           document.getElementById(recommendedOption.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }, 100);
       }
+      
       toast({
-        title: 'Otimização Concluída!',
-        description: `A IA recomenda o layout "${result.optimalLayout}".`,
+        title: 'Proposta Gerada!',
+        description: `A IA recomenda o layout "${result.optimalLayout}". O download começará em breve.`,
       });
+      
+      // Ativa o gatilho para imprimir assim que o estado for atualizado
+      shouldPrintRef.current = true;
+
     } catch (error) {
       console.error('Error optimizing layout:', error);
       toast({
@@ -208,7 +225,7 @@ export default function ProposalDashboard() {
                 </div>
               </CardContent>
               <CardFooter>
-                <Button onClick={handleOptimize} disabled={isLoading} className="w-full">
+                <Button onClick={handleOptimizeAndPrint} disabled={isLoading} className="w-full">
                   {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
                   <span>{isLoading ? 'Analisando...' : 'Otimizar e Gerar Proposta'}</span>
                 </Button>
