@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { OptimizeLayoutOutput } from '@/ai/flows/optimize-layout-with-ai';
 import { optimizeLayout } from '@/ai/flows/optimize-layout-with-ai';
 import { Button } from '@/components/ui/button';
@@ -225,13 +225,19 @@ export default function ProposalDashboard() {
 
 const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; proposalContent: string, logo: string | null }) => {
     const contentParagraphs = proposalContent.split('\n').filter(p => p.trim() !== '');
+    const [date, setDate] = useState('');
+
+    useEffect(() => {
+        setDate(new Date().toLocaleDateString());
+    }, []);
+
     return (
         <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
             <header className="flex justify-between items-start pb-8 border-b border-gray-200 printable-header">
                 <div>
                     <h1 className="font-headline text-4xl font-bold text-slate-800">Project Proposal</h1>
                     <p className="text-slate-500 mt-2">Prepared for: Valued Client</p>
-                    <p className="text-slate-500 text-sm">Date: {new Date().toLocaleDateString()}</p>
+                    <p className="text-slate-500 text-sm">Date: {date}</p>
                 </div>
                 {logo ? (
                   <img src={logo} alt="Company Logo" style={{ maxHeight: '50px' }} />
