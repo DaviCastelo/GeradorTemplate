@@ -25,17 +25,18 @@ const layouts: { [key: string]: React.ReactNode } = {
     </div>
   ),
   "modern-minimalist": (
-    <div className="flex flex-col gap-3 p-2 h-full bg-white">
-      <GvaLogo className="h-3 w-8 self-start" />
-      <div className="flex-grow flex items-center justify-center">
-        <div className="h-4 w-3/4 rounded-sm bg-slate-800" />
+    <div className="flex flex-col h-full bg-white">
+      <div className="bg-slate-100 p-2 flex justify-between items-center">
+        <div className="h-2 w-1/4 rounded-sm bg-slate-800" />
+        <GvaLogo className="h-3 w-8" />
       </div>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex-grow p-2 space-y-2">
         <div className="h-1.5 w-full rounded-sm bg-slate-300" />
-        <div className="h-1.5 w-full rounded-sm bg-slate-300" />
-        <div className="h-1.5 w-full rounded-sm bg-slate-300" />
-        <div className="h-1.5 w-full rounded-sm bg-slate-300" />
+        <div className="h-1.5 w-5/6 rounded-sm bg-slate-300" />
+        <div className="h-1.5 w-full rounded-sm bg-slate-300 mt-2" />
+        <div className="h-1.5 w-3/4 rounded-sm bg-slate-300" />
       </div>
+      <div className="h-1 w-full rounded-sm bg-slate-400 mt-auto" />
     </div>
   ),
   "sidebar-spotlight": (

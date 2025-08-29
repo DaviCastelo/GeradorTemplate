@@ -351,6 +351,22 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
 
     const renderLayout = () => {
         switch (layoutId) {
+            case 'modern-minimalist':
+                return (
+                    <div className="font-body bg-white text-black relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                        <header className="bg-slate-50 p-12 flex justify-between items-center printable-header">
+                            <div>
+                                <h1 className="font-headline text-5xl font-bold text-slate-800">Proposta</h1>
+                                <p className="text-slate-500 mt-2">Data: {date}</p>
+                            </div>
+                            {logo ? <img src={logo} alt="Logo" className="max-h-12" /> : <GvaLogo className="h-12 w-auto" />}
+                        </header>
+                        <div className="p-12">
+                            {mainContent}
+                        </div>
+                        {footer}
+                    </div>
+                );
             case 'sidebar-spotlight':
                 return (
                      <div className="p-12 font-body bg-white text-black flex relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
@@ -389,7 +405,7 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
                         {footer}
                     </div>
                 );
-            default: // classic-corporate, modern-minimalist, data-driven, creative-bold
+            default: // classic-corporate, data-driven, creative-bold
                 return (
                     <div className="p-12 font-body bg-white text-black relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
                         {header}
