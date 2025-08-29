@@ -13,7 +13,7 @@ import {z} from 'genkit';
 const OptimizeLayoutInputSchema = z.object({
   proposalContent: z
     .string()
-    .describe('The content of the proposal, including sections and text.'),
+    .describe('The content of the proposal, including sections and text, potentially extracted from a client document.'),
   layoutOptions: z
     .array(z.string())
     .describe('An array of available layout options (e.g., "Option A", "Option B").'),
@@ -38,16 +38,16 @@ const prompt = ai.definePrompt({
   name: 'optimizeLayoutPrompt',
   input: {schema: OptimizeLayoutInputSchema},
   output: {schema: OptimizeLayoutOutputSchema},
-  prompt: `You are an AI assistant specialized in optimizing document layouts for readability and impact. Given the content of a proposal and a set of available layout options, you will analyze the content and suggest the best layout option.
+  prompt: `You are an AI assistant specialized in optimizing document layouts for readability and impact. Given the content of a proposal (which might be from a client's document) and a set of available layout options, you will analyze the content and suggest the best layout option for a new proposal to be sent to that client.
 
-Proposal Content:
+Proposal Content to Analyze:
 {{{proposalContent}}}
 
 Available Layout Options:
 {{#each layoutOptions}}{{{this}}}
 {{/each}}
 
-Consider factors such as content length, section types, and overall flow to determine the most suitable layout. Explain your reasoning for the recommendation.
+Consider factors such as content length, section types (like legal clauses, technical specifications, or marketing points), and overall flow to determine the most suitable layout. Explain your reasoning for the recommendation. Your goal is to choose a layout that best presents a new proposal based on the provided material.
 
 Output:
 Optimal Layout: {{optimalLayout}}

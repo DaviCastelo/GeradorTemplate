@@ -5,9 +5,8 @@ import type { OptimizeLayoutOutput } from '@/ai/flows/optimize-layout-with-ai';
 import { optimizeLayout } from '@/ai/flows/optimize-layout-with-ai';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon } from 'lucide-react';
+import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon, Upload } from 'lucide-react';
 import ProposalTemplatePreview from './proposal-template-preview';
 import { GvaLogo } from './logo';
 import { cn } from '@/lib/utils';
@@ -29,14 +28,34 @@ export default function ProposalDashboard() {
   const [optimizationResult, setOptimizationResult] = useState<OptimizeLayoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedLayout, setSelectedLayout] = useState<string | null>(layoutOptions[0].id);
+  const [fileName, setFileName] = useState<string | null>(null);
   const { toast } = useToast();
+  
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+      if (file.type === 'text/plain') {
+        const text = await file.text();
+        setProposalContent(text);
+      } else if (file.type === 'application/pdf') {
+        // For PDF, you would need a library like pdf.js to extract text.
+        // This is a placeholder for the functionality.
+        setProposalContent(`(Conteúdo do PDF ${file.name} seria extraído aqui)`);
+        toast({
+            title: "Extração de PDF",
+            description: "A extração de texto de PDFs ainda não foi implementada. O nome do arquivo será usado como conteúdo."
+        })
+      }
+    }
+  };
 
   const handleOptimize = async () => {
     if (!proposalContent.trim()) {
       toast({
         variant: 'destructive',
         title: 'Conteúdo vazio',
-        description: 'Por favor, insira o conteúdo da sua proposta antes de otimizar.',
+        description: 'Por favor, faça o upload de um arquivo com o conteúdo da sua proposta antes de otimizar.',
       });
       return;
     }
@@ -119,16 +138,19 @@ export default function ProposalDashboard() {
                   Otimizador de Layout com IA
                 </CardTitle>
                 <CardDescription>
-                  Cole o texto da sua proposta e deixe nossa IA encontrar o melhor layout para o seu conteúdo.
+                  Faça o upload de um documento (PDF, TXT) para a IA analisar e encontrar o melhor layout.
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Textarea
-                  placeholder="Cole o conteúdo completo da sua proposta aqui..."
-                  className="h-48 resize-y bg-white"
-                  value={proposalContent}
-                  onChange={(e) => setProposalContent(e.target.value)}
-                />
+                <label htmlFor="proposal-file-upload" className="flex flex-col items-center justify-center w-full h-32 px-4 transition bg-white border-2 border-dashed rounded-lg cursor-pointer hover:border-primary/80">
+                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                        <Upload className="w-8 h-8 mb-2 text-gray-500" />
+                        <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Clique para enviar</span> ou arraste</p>
+                        <p className="text-xs text-gray-500">PDF ou TXT</p>
+                    </div>
+                    <Input id="proposal-file-upload" type="file" className="hidden" accept=".pdf,.txt" onChange={handleFileChange} />
+                </label>
+                {fileName && <p className="mt-2 text-xs text-center text-gray-600">Arquivo: {fileName}</p>}
               </CardContent>
               <CardFooter>
                 <Button onClick={handleOptimize} disabled={isLoading} className="w-full">
