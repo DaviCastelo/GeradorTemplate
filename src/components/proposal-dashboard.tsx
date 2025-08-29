@@ -108,7 +108,7 @@ export default function ProposalDashboard() {
 
     try {
       const result = await optimizeLayout({
-        proposalContent,
+        proposalContent: proposalContent || "N/A",
         serviceDescription,
         layoutOptions: layoutOptions.map(o => o.name),
       });
