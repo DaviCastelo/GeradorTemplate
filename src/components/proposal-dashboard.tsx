@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { AlertCircle, ArrowRight, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon } from 'lucide-react';
+import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon } from 'lucide-react';
 import ProposalTemplatePreview from './proposal-template-preview';
 import { GvaLogo } from './logo';
 import { cn } from '@/lib/utils';
@@ -15,12 +15,12 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Input } from './ui/input';
 
 const layoutOptions = [
-  { id: 'classic-corporate', name: 'Classic Corporate', description: 'A timeless, professional layout for formal proposals.' },
-  { id: 'modern-minimalist', name: 'Modern Minimalist', description: 'Clean, spacious, and image-forward design.' },
-  { id: 'sidebar-spotlight', name: 'Sidebar Spotlight', description: 'Highlights key details in a dedicated sidebar.' },
-  { id: 'data-driven', name: 'Data-Driven', description: 'Perfect for proposals with charts and metrics.' },
-  { id: 'creative-bold', name: 'Creative & Bold', description: 'Asymmetric layout with strong typography.' },
-  { id: 'compact-info', name: 'Compact Info', description: 'A dense, two-column layout for text-heavy content.' },
+  { id: 'classic-corporate', name: 'Corporativo Clássico', description: 'Um layout atemporal e profissional para propostas formais.' },
+  { id: 'modern-minimalist', name: 'Moderno e Minimalista', description: 'Design limpo, espaçoso e com foco em imagens.' },
+  { id: 'sidebar-spotlight', name: 'Barra Lateral em Destaque', description: 'Destaca detalhes importantes em uma barra lateral dedicada.' },
+  { id: 'data-driven', name: 'Orientado a Dados', description: 'Perfeito para propostas com gráficos e métricas.' },
+  { id: 'creative-bold', name: 'Criativo e Ousado', description: 'Layout assimétrico com tipografia forte.' },
+  { id: 'compact-info', name: 'Informação Compacta', description: 'Um layout denso de duas colunas para conteúdo com muito texto.' },
 ];
 
 export default function ProposalDashboard() {
@@ -35,8 +35,8 @@ export default function ProposalDashboard() {
     if (!proposalContent.trim()) {
       toast({
         variant: 'destructive',
-        title: 'Content is empty',
-        description: 'Please paste your proposal content before optimizing.',
+        title: 'Conteúdo vazio',
+        description: 'Por favor, insira o conteúdo da sua proposta antes de otimizar.',
       });
       return;
     }
@@ -56,15 +56,15 @@ export default function ProposalDashboard() {
         document.getElementById(recommendedOption.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
       toast({
-        title: 'Optimization Complete!',
-        description: `AI recommends the "${result.optimalLayout}" layout.`,
+        title: 'Otimização Concluída!',
+        description: `A IA recomenda o layout "${result.optimalLayout}".`,
       });
     } catch (error) {
       console.error('Error optimizing layout:', error);
       toast({
         variant: 'destructive',
-        title: 'Optimization Failed',
-        description: 'An error occurred while analyzing your proposal.',
+        title: 'Falha na Otimização',
+        description: 'Ocorreu um erro ao analisar sua proposta.',
       });
     } finally {
       setIsLoading(false);
@@ -75,8 +75,8 @@ export default function ProposalDashboard() {
     if (!selectedLayout) {
        toast({
         variant: 'destructive',
-        title: 'No Layout Selected',
-        description: 'Please select a layout to print.',
+        title: 'Nenhum Layout Selecionado',
+        description: 'Por favor, selecione um layout para imprimir.',
       });
       return;
     }
@@ -99,12 +99,12 @@ export default function ProposalDashboard() {
       <header className="sticky top-0 z-10 flex items-center justify-between h-16 px-4 md:px-6 bg-background/80 backdrop-blur-sm border-b no-print">
         <div className="flex items-center gap-4">
           <GvaLogo className="h-6 w-auto" />
-          <h1 className="text-xl font-headline font-semibold text-primary">Proposal Generator</h1>
+          <h1 className="text-xl font-headline font-semibold text-primary">Gerador de Propostas</h1>
         </div>
         <div className="flex items-center gap-2">
            <Button onClick={handlePrint}>
             <FileText className="mr-2 h-4 w-4" />
-            Export to PDF
+            Exportar para PDF
           </Button>
         </div>
       </header>
@@ -116,15 +116,15 @@ export default function ProposalDashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-headline text-primary">
                   <Sparkles className="text-accent" />
-                  AI Layout Optimizer
+                  Otimizador de Layout com IA
                 </CardTitle>
                 <CardDescription>
-                  Paste your proposal text and let our AI find the best layout for your content.
+                  Cole o texto da sua proposta e deixe nossa IA encontrar o melhor layout para o seu conteúdo.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Textarea
-                  placeholder="Paste your full proposal content here..."
+                  placeholder="Cole o conteúdo completo da sua proposta aqui..."
                   className="h-48 resize-y bg-white"
                   value={proposalContent}
                   onChange={(e) => setProposalContent(e.target.value)}
@@ -133,7 +133,7 @@ export default function ProposalDashboard() {
               <CardFooter>
                 <Button onClick={handleOptimize} disabled={isLoading} className="w-full">
                   {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                  <span>{isLoading ? 'Analyzing...' : 'Optimize Layout'}</span>
+                  <span>{isLoading ? 'Analisando...' : 'Otimizar Layout'}</span>
                 </Button>
               </CardFooter>
             </Card>
@@ -142,17 +142,17 @@ export default function ProposalDashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-headline text-primary">
                   <ImageIcon className="text-accent" />
-                  Branding
+                  Marca
                 </CardTitle>
                 <CardDescription>
-                  Upload your company logo (recommended size: 200x50 pixels).
+                  Faça o upload do logo da sua empresa (tamanho recomendado: 200x50 pixels).
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Input type="file" accept="image/*" onChange={handleLogoUpload} className="text-sm" />
                 {logo && (
                   <div className="mt-4 p-4 border rounded-md bg-white flex items-center justify-center">
-                    <img src={logo} alt="Uploaded logo" className="max-h-16" />
+                    <img src={logo} alt="Logo enviado" className="max-h-16" />
                   </div>
                 )}
               </CardContent>
@@ -161,10 +161,10 @@ export default function ProposalDashboard() {
             {optimizationResult && (
               <Alert className="bg-green-50 border-green-200">
                 <CheckCircle className="h-4 w-4 text-green-600" />
-                <AlertTitle className="font-headline text-green-800">AI Recommendation</AlertTitle>
+                <AlertTitle className="font-headline text-green-800">Recomendação da IA</AlertTitle>
                 <AlertDescription className="space-y-2 text-green-700">
                   <p>
-                    The best layout is{' '}
+                    O melhor layout é{' '}
                     <strong className="text-green-900">{optimizationResult.optimalLayout}</strong>.
                   </p>
                   <p className="text-xs">{optimizationResult.reasoning}</p>
@@ -175,9 +175,9 @@ export default function ProposalDashboard() {
             {!optimizationResult && !isLoading && (
                 <Alert variant="default" className="bg-primary/5 border-primary/20">
                 <AlertCircle className="h-4 w-4 text-primary/80" />
-                <AlertTitle className="font-headline text-primary/90">How it works</AlertTitle>
+                <AlertTitle className="font-headline text-primary/90">Como funciona</AlertTitle>
                 <AlertDescription className="text-primary/80">
-                  Our GenAI model analyzes your content's structure, length, and key elements to suggest the most effective and readable proposal layout from the options available.
+                  Nosso modelo de GenAI analisa a estrutura, o tamanho e os elementos-chave do seu conteúdo para sugerir o layout de proposta mais eficaz e legível entre as opções disponíveis.
                 </AlertDescription>
               </Alert>
             )}
@@ -185,7 +185,7 @@ export default function ProposalDashboard() {
           </aside>
 
           <section>
-            <h2 className="text-3xl font-headline font-bold mb-6 text-primary">Choose a Template</h2>
+            <h2 className="text-3xl font-headline font-bold mb-6 text-primary">Escolha um Modelo</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
               {layoutOptions.map((option) => (
                 <Card
@@ -206,7 +206,7 @@ export default function ProposalDashboard() {
                   </CardContent>
                   <CardFooter className="p-4 pt-0">
                     <div className={cn('w-full text-center py-2 rounded-md text-sm font-medium', selectedLayout === option.id ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
-                      {selectedLayout === option.id ? 'Selected' : 'Select'}
+                      {selectedLayout === option.id ? 'Selecionado' : 'Selecionar'}
                     </div>
                   </CardFooter>
                 </Card>
@@ -228,19 +228,19 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
     const [date, setDate] = useState('');
 
     useEffect(() => {
-        setDate(new Date().toLocaleDateString());
+        setDate(new Date().toLocaleDateString('pt-BR'));
     }, []);
 
     return (
         <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
             <header className="flex justify-between items-start pb-8 border-b border-gray-200 printable-header">
                 <div>
-                    <h1 className="font-headline text-4xl font-bold text-slate-800">Project Proposal</h1>
-                    <p className="text-slate-500 mt-2">Prepared for: Valued Client</p>
-                    <p className="text-slate-500 text-sm">Date: {date}</p>
+                    <h1 className="font-headline text-4xl font-bold text-slate-800">Proposta de Projeto</h1>
+                    <p className="text-slate-500 mt-2">Preparado para: Cliente</p>
+                    <p className="text-slate-500 text-sm">Data: {date}</p>
                 </div>
                 {logo ? (
-                  <img src={logo} alt="Company Logo" style={{ maxHeight: '50px' }} />
+                  <img src={logo} alt="Logo da Empresa" style={{ maxHeight: '50px' }} />
                 ) : (
                   <GvaLogo className="h-12 w-auto" />
                 )}
@@ -248,38 +248,38 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
             <main className="mt-10">
                 <section>
                     <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
-                        1. Introduction
+                        1. Introdução
                     </h2>
                     <div className="space-y-4 text-gray-700 leading-relaxed prose">
                         {contentParagraphs.length > 0 ? (
                             contentParagraphs.map((p, i) => <p key={i}>{p}</p>)
                         ) : (
                             <>
-                                <p>This document outlines our proposal for [Project Name]. We are confident that our approach and expertise align perfectly with your requirements, and we are excited about the prospect of partnering with you to achieve your goals.</p>
-                                <p>This is placeholder text. Your proposal content will appear here when you enter it into the optimizer.</p>
+                                <p>Este documento descreve nossa proposta para [Nome do Projeto]. Estamos confiantes de que nossa abordagem e experiência se alinham perfeitamente com seus requisitos e estamos entusiasmados com a perspectiva de parceria para alcançar seus objetivos.</p>
+                                <p>Este é um texto de exemplo. O conteúdo da sua proposta aparecerá aqui quando você o inserir no otimizador.</p>
                             </>
                         )}
                     </div>
                 </section>
                 <section className="mt-10">
                     <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
-                        2. Scope of Work
+                        2. Escopo do Trabalho
                     </h2>
                     <div className="space-y-4 text-gray-700 leading-relaxed prose">
-                       <p>The scope of work would be detailed here. The selected layout, <strong>{layoutId}</strong>, would influence how different sections like this are structured, perhaps incorporating tables, lists, or callouts for emphasis. For this printable preview, we are showing a generic structure.</p>
+                       <p>O escopo do trabalho seria detalhado aqui. O layout selecionado, <strong>{layoutId}</strong>, influenciaria como diferentes seções como esta são estruturadas, talvez incorporando tabelas, listas ou destaques para ênfase. Para esta visualização de impressão, estamos mostrando uma estrutura genérica.</p>
                        <ul className="list-disc list-inside">
-                           <li>Phase 1: Discovery and Planning</li>
-                           <li>Phase 2: Design and Development</li>
-                           <li>Phase 3: Testing and Deployment</li>
-                           <li>Phase 4: Training and Handover</li>
+                           <li>Fase 1: Descoberta e Planejamento</li>
+                           <li>Fase 2: Design e Desenvolvimento</li>
+                           <li>Fase 3: Teste e Implantação</li>
+                           <li>Fase 4: Treinamento e Entrega</li>
                        </ul>
                     </div>
                 </section>
             </main>
              <footer className="mt-12 pt-6 border-t border-gray-200 text-center text-xs text-gray-500 absolute bottom-12 left-12 right-12">
                 <p className="font-semibold">GVA Solutions</p>
-                <p>123 Tech Avenue, Innovation City | proposal.gva.com | (123) 456-7890</p>
-                <p className="mt-2">Thank you for considering our proposal. We look forward to hearing from you.</p>
+                <p>Avenida da Tecnologia, 123, Cidade da Inovação | proposta.gva.com | (11) 98765-4321</p>
+                <p className="mt-2">Agradecemos a consideração de nossa proposta. Aguardamos seu contato.</p>
             </footer>
         </div>
     );
