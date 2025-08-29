@@ -353,7 +353,7 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
         switch (layoutId) {
             case 'sidebar-spotlight':
                 return (
-                     <div className="p-12 font-body bg-white text-black flex" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                     <div className="p-12 font-body bg-white text-black flex relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
                         <aside className="w-1/3 bg-slate-50 p-6 pr-8 space-y-8">
                              <div>
                                 <h3 className="font-headline font-bold text-slate-600">CLIENTE</h3>
@@ -377,7 +377,7 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
                 );
              case 'compact-info':
                 return (
-                     <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                     <div className="p-12 font-body bg-white text-black relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
                         {header}
                          <main className="mt-10">
                             <section>
@@ -391,7 +391,7 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
                 );
             default: // classic-corporate, modern-minimalist, data-driven, creative-bold
                 return (
-                    <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                    <div className="p-12 font-body bg-white text-black relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
                         {header}
                         {mainContent}
                         {footer}

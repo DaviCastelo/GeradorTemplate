@@ -40,19 +40,19 @@ const layouts: { [key: string]: React.ReactNode } = {
   ),
   "sidebar-spotlight": (
     <div className="flex gap-2 p-2 h-full bg-white">
-      <div className="w-2/3 flex flex-col gap-2">
-        <GvaLogo className="h-3 w-8" />
-        <div className="h-2 w-3/4 rounded-sm bg-slate-800" />
-        <div className="space-y-1 mt-2 flex-grow">
-          <div className="h-1.5 w-full rounded-sm bg-slate-300" />
-          <div className="h-1.5 w-5/6 rounded-sm bg-slate-300" />
-        </div>
-      </div>
       <div className="w-1/3 bg-slate-100 rounded-sm p-1.5 space-y-2">
         <div className="h-1.5 w-full rounded-sm bg-slate-400" />
         <div className="h-1.5 w-3/4 rounded-sm bg-slate-400" />
         <div className="h-1.5 w-full rounded-sm bg-slate-400 mt-4" />
         <div className="h-1.5 w-1/2 rounded-sm bg-slate-400" />
+      </div>
+      <div className="w-2/3 flex flex-col gap-2">
+        <GvaLogo className="h-3 w-8 self-end" />
+        <div className="h-2 w-3/4 rounded-sm bg-slate-800" />
+        <div className="space-y-1 mt-2 flex-grow">
+          <div className="h-1.5 w-full rounded-sm bg-slate-300" />
+          <div className="h-1.5 w-5/6 rounded-sm bg-slate-300" />
+        </div>
       </div>
     </div>
   ),
