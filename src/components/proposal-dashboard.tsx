@@ -273,66 +273,132 @@ export default function ProposalDashboard() {
   );
 }
 
+const RenderGeneratedContent = ({ content }: { content: string }) => {
+    if (!content) {
+        return (
+            <>
+                <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
+                    1. Introdução
+                </h2>
+                <p>Este documento descreve nossa proposta para [Nome do Projeto]. Estamos confiantes de que nossa abordagem e experiência se alinham perfeitamente com seus requisitos e estamos entusiasmados com a perspectiva de parceria para alcançar seus objetivos.</p>
+                <p>Este é um texto de exemplo. O conteúdo gerado pela IA aparecerá aqui quando você usar o otimizador.</p>
+
+                <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-10">
+                    2. Escopo do Trabalho
+                </h2>
+                <p>O escopo do trabalho seria detalhado aqui. O layout selecionado influenciaria como diferentes seções como esta são estruturadas. Para esta visualização de impressão, estamos mostrando uma estrutura genérica.</p>
+                <ul className="list-disc list-inside">
+                    <li>Fase 1: Descoberta e Planejamento</li>
+                    <li>Fase 2: Design e Desenvolvimento</li>
+                    <li>Fase 3: Teste e Implantação</li>
+                    <li>Fase 4: Treinamento e Entrega</li>
+                </ul>
+            </>
+        );
+    }
+    const contentParagraphs = content.split('\n').filter(p => p.trim() !== '');
+    return contentParagraphs.map((p, i) => {
+        if (p.startsWith('#')) {
+            const level = (p.match(/#/g) || []).length;
+            const text = p.replace(/#/g, '').trim();
+            const HeadingTag = `h${level + 1}` as keyof JSX.IntrinsicElements;
+            return <HeadingTag key={i} className="font-headline font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-8">{text}</HeadingTag>;
+        }
+        return <p key={i}>{p.replace(/\*\*/g, '')}</p>
+    });
+};
+
+
 const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; proposalContent: string, logo: string | null }) => {
-    const contentParagraphs = proposalContent.split('\n').filter(p => p.trim() !== '');
     const [date, setDate] = useState('');
 
     useEffect(() => {
         setDate(new Date().toLocaleDateString('pt-BR'));
     }, []);
 
-    const renderContent = () => {
-      if (contentParagraphs.length > 0) {
-        return contentParagraphs.map((p, i) => <p key={i}>{p.replace(/(\*\*|###|##|#)/g, '')}</p>);
-      }
-      return (
-        <>
-          <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
-              1. Introdução
-          </h2>
-          <p>Este documento descreve nossa proposta para [Nome do Projeto]. Estamos confiantes de que nossa abordagem e experiência se alinham perfeitamente com seus requisitos e estamos entusiasmados com a perspectiva de parceria para alcançar seus objetivos.</p>
-          <p>Este é um texto de exemplo. O conteúdo gerado pela IA aparecerá aqui quando você usar o otimizador.</p>
-          
-          <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-10">
-              2. Escopo do Trabalho
-          </h2>
-          <p>O escopo do trabalho seria detalhado aqui. O layout selecionado, <strong>{layoutId}</strong>, influenciaria como diferentes seções como esta são estruturadas. Para esta visualização de impressão, estamos mostrando uma estrutura genérica.</p>
-           <ul className="list-disc list-inside">
-               <li>Fase 1: Descoberta e Planejamento</li>
-               <li>Fase 2: Design e Desenvolvimento</li>
-               <li>Fase 3: Teste e Implantação</li>
-               <li>Fase 4: Treinamento e Entrega</li>
-           </ul>
-        </>
-      );
-    }
-
-    return (
-        <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
-            <header className="flex justify-between items-start pb-8 border-b border-gray-200 printable-header">
-                <div>
-                    <h1 className="font-headline text-4xl font-bold text-slate-800">Proposta de Projeto</h1>
-                    <p className="text-slate-500 mt-2">Preparado para: Cliente</p>
-                    <p className="text-slate-500 text-sm">Data: {date}</p>
-                </div>
-                {logo ? (
-                  <img src={logo} alt="Logo da Empresa" style={{ maxHeight: '50px' }} />
-                ) : (
-                  <GvaLogo className="h-12 w-auto" />
-                )}
-            </header>
-            <main className="mt-10">
-                <section>
-                    <div className="space-y-4 text-gray-700 leading-relaxed prose">
-                        {renderContent()}
-                    </div>
-                </section>
-            </main>
-             <footer className="mt-12 pt-6 border-t border-gray-200 text-center text-xs text-gray-500 absolute bottom-12 left-12 right-12">
-                <p className="font-semibold">GVA Solutions</p>
-                <p>Avenida da Tecnologia, 123, Cidade da Inovação | proposta.gva.com | (11) 98765-4321</p>
-                <p className="mt-2">Agradecemos a consideração de nossa proposta. Aguardamos seu contato.</p>
-            </footer>
-        </div>
+    const header = (
+        <header className="flex justify-between items-start pb-8 border-b border-gray-200 printable-header">
+            <div>
+                <h1 className="font-headline text-4xl font-bold text-slate-800">Proposta de Projeto</h1>
+                <p className="text-slate-500 mt-2">Preparado para: Cliente</p>
+                <p className="text-slate-500 text-sm">Data: {date}</p>
+            </div>
+            {logo ? (
+                <img src={logo} alt="Logo da Empresa" style={{ maxHeight: '50px' }} />
+            ) : (
+                <GvaLogo className="h-12 w-auto" />
+            )}
+        </header>
     );
+
+    const footer = (
+        <footer className="mt-12 pt-6 border-t border-gray-200 text-center text-xs text-gray-500 absolute bottom-12 left-12 right-12">
+            <p className="font-semibold">GVA Solutions</p>
+            <p>Avenida da Tecnologia, 123, Cidade da Inovação | proposta.gva.com | (11) 98765-4321</p>
+            <p className="mt-2">Agradecemos a consideração de nossa proposta. Aguardamos seu contato.</p>
+        </footer>
+    );
+
+    const mainContent = (
+        <main className="mt-10">
+            <section>
+                <div className="space-y-4 text-gray-700 leading-relaxed prose">
+                    <RenderGeneratedContent content={proposalContent} />
+                </div>
+            </section>
+        </main>
+    );
+
+    const renderLayout = () => {
+        switch (layoutId) {
+            case 'sidebar-spotlight':
+                return (
+                     <div className="p-12 font-body bg-white text-black flex" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                        <aside className="w-1/3 bg-slate-50 p-6 pr-8 space-y-8">
+                             <div>
+                                <h3 className="font-headline font-bold text-slate-600">CLIENTE</h3>
+                                <p className="text-sm text-slate-500">Nome do Cliente</p>
+                             </div>
+                             <div>
+                                <h3 className="font-headline font-bold text-slate-600">DATA</h3>
+                                <p className="text-sm text-slate-500">{date}</p>
+                             </div>
+                              <div>
+                                <h3 className="font-headline font-bold text-slate-600">EMPRESA</h3>
+                                 {logo ? <img src={logo} alt="Logo" className="mt-2 max-h-10" /> : <GvaLogo className="mt-2 h-10 w-auto" />}
+                             </div>
+                        </aside>
+                        <div className="w-2/3 p-8 pl-10">
+                            <h1 className="font-headline text-4xl font-bold text-slate-800">Proposta de Projeto</h1>
+                            {mainContent}
+                        </div>
+                        {footer}
+                    </div>
+                );
+             case 'compact-info':
+                return (
+                     <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                        {header}
+                         <main className="mt-10">
+                            <section>
+                                <div className="space-y-4 text-gray-700 leading-relaxed prose columns-2 gap-8">
+                                    <RenderGeneratedContent content={proposalContent} />
+                                </div>
+                            </section>
+                        </main>
+                        {footer}
+                    </div>
+                );
+            default: // classic-corporate, modern-minimalist, data-driven, creative-bold
+                return (
+                    <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                        {header}
+                        {mainContent}
+                        {footer}
+                    </div>
+                );
+        }
+    };
+
+    return renderLayout();
 };
