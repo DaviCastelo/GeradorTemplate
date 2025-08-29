@@ -3,10 +3,11 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import type { OptimizeLayoutOutput } from '@/ai/flows/optimize-layout-with-ai';
 import { optimizeLayout } from '@/ai/flows/optimize-layout-with-ai';
+import { summarizeDocument } from '@/ai/flows/summarize-document-flow';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon, Upload, FileType } from 'lucide-react';
+import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon, Upload, FileType, FileSearch } from 'lucide-react';
 import ProposalTemplatePreview from './proposal-template-preview';
 import { GvaLogo } from './logo';
 import { cn } from '@/lib/utils';
@@ -29,11 +30,13 @@ const layoutOptions = [
 ];
 
 export default function ProposalDashboard() {
-  const [proposalContent, setProposalContent] = useState('');
+  const [extractedContent, setExtractedContent] = useState('');
+  const [documentSummary, setDocumentSummary] = useState('');
   const [serviceDescription, setServiceDescription] = useState('');
   const [logo, setLogo] = useState<string | null>(null);
   const [optimizationResult, setOptimizationResult] = useState<OptimizeLayoutOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [selectedLayout, setSelectedLayout] = useState<string>(layoutOptions[0].id);
   const [fileName, setFileName] = useState<string | null>(null);
   const { toast } = useToast();
@@ -71,44 +74,69 @@ export default function ProposalDashboard() {
     if (!file) return;
 
     setFileName(file.name);
-    setIsLoading(true);
+    setDocumentSummary('');
+    setExtractedContent('');
+    setIsAnalyzing(true);
+    setOptimizationResult(null);
 
     try {
       const text = await extractTextFromFile(file);
-      setProposalContent(text);
+      setExtractedContent(text);
+      
+      if (!text.trim()) {
+        toast({
+          variant: 'destructive',
+          title: 'Arquivo Vazio',
+          description: 'O arquivo selecionado não contém texto para análise.',
+        });
+        return;
+      }
+
       toast({
         title: 'Arquivo Carregado',
-        description: `O conteúdo de "${file.name}" foi extraído com sucesso.`,
+        description: `O conteúdo de "${file.name}" foi extraído. Analisando com a IA...`,
       });
+      
+      const result = await summarizeDocument({ documentContent: text });
+      setDocumentSummary(result.summary);
+
     } catch (error) {
-      console.error('Error processing file:', error);
+      console.error('Error processing file or summarizing:', error);
       toast({
         variant: 'destructive',
         title: 'Erro ao Processar Arquivo',
-        description: 'Não foi possível ler o conteúdo do arquivo.',
+        description: 'Não foi possível ler ou analisar o conteúdo do arquivo.',
       });
-      setProposalContent('');
+      setExtractedContent('');
       setFileName(null);
     } finally {
-        setIsLoading(false);
+        setIsAnalyzing(false);
     }
   };
 
-  const handleOptimizeAndPrint = async () => {
-    if (!proposalContent.trim() && !serviceDescription.trim()) {
+  const handleGenerateProposal = async () => {
+    if (!documentSummary && !serviceDescription.trim()) {
       toast({
         variant: 'destructive',
-        title: 'Conteúdo vazio',
-        description: 'Por favor, envie um arquivo ou descreva os serviços antes de otimizar.',
+        title: 'Faltam informações',
+        description: 'Por favor, descreva os serviços ou envie um arquivo para análise.',
       });
       return;
     }
-    setIsLoading(true);
+    if (!serviceDescription.trim()) {
+      toast({
+        variant: 'destructive',
+        title: 'Descrição dos Serviços Vazia',
+        description: 'Por favor, descreva os serviços que você vai oferecer.',
+      });
+      return;
+    }
+    setIsGenerating(true);
     setOptimizationResult(null);
 
     try {
       const result = await optimizeLayout({
-        proposalContent: proposalContent || "N/A",
+        proposalContent: documentSummary || "N/A",
         serviceDescription,
         layoutOptions: layoutOptions.map(o => o.name),
       });
@@ -136,10 +164,10 @@ export default function ProposalDashboard() {
       toast({
         variant: 'destructive',
         title: 'Falha na Otimização',
-        description: 'Ocorreu um erro ao analisar sua proposta.',
+        description: 'Ocorreu um erro ao gerar sua proposta.',
       });
     } finally {
-      setIsLoading(false);
+      setIsGenerating(false);
     }
   };
   
@@ -193,30 +221,17 @@ export default function ProposalDashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 font-headline text-primary">
                   <Sparkles className="text-accent" />
-                  Otimizador de Layout com IA
+                  Gerador de Propostas com IA
                 </CardTitle>
                 <CardDescription>
-                  Forneça o máximo de detalhes para a IA gerar a melhor proposta.
+                  Forneça os detalhes para a IA criar uma proposta profissional.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <Label htmlFor="service-description" className="flex items-center gap-2 mb-2">
-                    <FileType className="w-4 h-4" />
-                    Descrição dos Serviços
-                  </Label>
-                  <Textarea
-                    id="service-description"
-                    placeholder="Descreva os serviços que você vai oferecer, o escopo, os entregáveis, etc."
-                    value={serviceDescription}
-                    onChange={(e) => setServiceDescription(e.target.value)}
-                    rows={5}
-                  />
-                </div>
                  <div>
                   <Label htmlFor="proposal-file-upload" className="flex items-center gap-2 mb-2">
                     <Upload className="w-4 h-4" />
-                    Análise de Documento do Cliente (Opcional)
+                    1. Análise de Documento do Cliente (Opcional)
                   </Label>
                   <label htmlFor="proposal-file-upload" className="flex flex-col items-center justify-center w-full h-32 px-4 transition bg-white border-2 border-dashed rounded-lg cursor-pointer hover:border-primary/80">
                       <div className="flex flex-col items-center justify-center pt-5 pb-6">
@@ -226,16 +241,49 @@ export default function ProposalDashboard() {
                       </div>
                       <Input id="proposal-file-upload" type="file" className="hidden" accept=".pdf,.txt" onChange={handleFileChange} />
                   </label>
-                  {fileName && <p className="mt-2 text-xs text-center text-gray-600">Arquivo: {fileName}</p>}
+                  {fileName && !isAnalyzing && <p className="mt-2 text-xs text-center text-gray-600">Arquivo: {fileName}</p>}
+                  {isAnalyzing && (
+                    <div className="flex items-center justify-center mt-2 text-sm text-gray-600">
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Analisando documento...
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <Label htmlFor="service-description" className="flex items-center gap-2 mb-2">
+                    <FileType className="w-4 h-4" />
+                    2. Descrição dos Serviços
+                  </Label>
+                  <Textarea
+                    id="service-description"
+                    placeholder="Descreva os serviços que você vai oferecer, o escopo, os entregáveis, etc."
+                    value={serviceDescription}
+                    onChange={(e) => setServiceDescription(e.target.value)}
+                    rows={5}
+                  />
                 </div>
               </CardContent>
-              <CardFooter>
-                <Button onClick={handleOptimizeAndPrint} disabled={isLoading} className="w-full">
-                  {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                  <span>{isLoading ? 'Analisando...' : 'Otimizar e Gerar Proposta'}</span>
-                </Button>
-              </CardFooter>
             </Card>
+            
+            {documentSummary && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2 font-headline text-primary">
+                      <FileSearch className="text-accent" />
+                      Análise da IA sobre o Cliente
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground">{documentSummary}</p>
+                  </CardContent>
+                  <CardFooter>
+                    <Button onClick={handleGenerateProposal} disabled={isGenerating} className="w-full">
+                      {isGenerating ? <Loader2 className="animate-spin" /> : <Wand2 />}
+                      <span>{isGenerating ? 'Gerando...' : 'Gerar Proposta'}</span>
+                    </Button>
+                  </CardFooter>
+                </Card>
+            )}
 
              <Card>
               <CardHeader>
@@ -271,7 +319,7 @@ export default function ProposalDashboard() {
               </Alert>
             )}
 
-            {!optimizationResult && !isLoading && (
+            {!optimizationResult && !isAnalyzing && !isGenerating && !documentSummary && (
                 <Alert variant="default" className="bg-primary/5 border-primary/20">
                 <AlertCircle className="h-4 w-4 text-primary/80" />
                 <AlertTitle className="font-headline text-primary/90">Como funciona</AlertTitle>
@@ -354,13 +402,12 @@ const RenderGeneratedContent = ({ content }: { content: string }) => {
         // Verifica se a linha é um título (começa com #)
         if (line.startsWith('#')) {
             const level = (line.match(/#/g) || []).length;
-            if (level > 0 && level <= 6) {
-                const text = line.replace(/#/g, '').trim();
-                // O HTML só suporta h1 a h6.
-                const safeLevel = Math.max(1, Math.min(6, level));
-                const HeadingTag = `h${safeLevel + 1}` as keyof JSX.IntrinsicElements;
-                return <HeadingTag key={i} className="font-headline font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-8">{text}</HeadingTag>;
-            }
+            // O HTML só suporta h1 a h6.
+            const safeLevel = Math.max(1, Math.min(6, level));
+            const HeadingTag = `h${safeLevel + 1}` as keyof JSX.IntrinsicElements;
+            const text = line.replace(/#/g, '').trim();
+            return <HeadingTag key={i} className="font-headline font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-8">{text}</HeadingTag>;
+
         }
         // Se não for um título, trata como um parágrafo.
         // Remove a sintaxe de negrito do Markdown para renderização simples.
