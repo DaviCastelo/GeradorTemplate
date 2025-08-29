@@ -14,6 +14,10 @@ import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
+import * as pdfjsLib from 'pdfjs-dist';
+
+// Configure o worker do PDF.js
+pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
 
 const layoutOptions = [
   { id: 'classic-corporate', name: 'Corporativo Clássico', description: 'Um layout atemporal e profissional para propostas formais.' },
@@ -36,20 +40,42 @@ export default function ProposalDashboard() {
   
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      setFileName(file.name);
+    if (!file) return;
+
+    setFileName(file.name);
+    setIsLoading(true);
+
+    try {
+      let text = '';
       if (file.type === 'text/plain') {
-        const text = await file.text();
-        setProposalContent(text);
+        text = await file.text();
       } else if (file.type === 'application/pdf') {
-        // For PDF, you would need a library like pdf.js to extract text.
-        // This is a placeholder for the functionality.
-        setProposalContent(`(Conteúdo do PDF ${file.name} seria extraído aqui)`);
-        toast({
-            title: "Extração de PDF",
-            description: "A extração de texto de PDFs ainda não foi implementada. O nome do arquivo será usado como conteúdo."
-        })
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+        const numPages = pdf.numPages;
+        for (let i = 1; i <= numPages; i++) {
+          const page = await pdf.getPage(i);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => ('str' in item ? item.str : '')).join(' ');
+          text += pageText + '\n\n';
+        }
       }
+      setProposalContent(text);
+      toast({
+        title: 'Arquivo Carregado',
+        description: `O conteúdo de "${file.name}" foi extraído com sucesso.`,
+      });
+    } catch (error) {
+      console.error('Error processing file:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Erro ao Processar Arquivo',
+        description: 'Não foi possível ler o conteúdo do arquivo.',
+      });
+      setProposalContent('');
+      setFileName(null);
+    } finally {
+        setIsLoading(false);
     }
   };
 
