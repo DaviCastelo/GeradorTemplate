@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { AlertCircle, ArrowRight, CheckCircle, FileText, Loader2, Sparkles, Wand2 } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon } from 'lucide-react';
 import ProposalTemplatePreview from './proposal-template-preview';
 import { GvaLogo } from './logo';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Input } from './ui/input';
 
 const layoutOptions = [
   { id: 'classic-corporate', name: 'Classic Corporate', description: 'A timeless, professional layout for formal proposals.' },
@@ -24,6 +25,7 @@ const layoutOptions = [
 
 export default function ProposalDashboard() {
   const [proposalContent, setProposalContent] = useState('');
+  const [logo, setLogo] = useState<string | null>(null);
   const [optimizationResult, setOptimizationResult] = useState<OptimizeLayoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedLayout, setSelectedLayout] = useState<string | null>(layoutOptions[0].id);
@@ -81,6 +83,17 @@ export default function ProposalDashboard() {
     window.print();
   }
 
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogo(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="sticky top-0 z-10 flex items-center justify-between h-16 px-4 md:px-6 bg-background/80 backdrop-blur-sm border-b no-print">
@@ -123,6 +136,26 @@ export default function ProposalDashboard() {
                   <span>{isLoading ? 'Analyzing...' : 'Optimize Layout'}</span>
                 </Button>
               </CardFooter>
+            </Card>
+
+             <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline text-primary">
+                  <ImageIcon className="text-accent" />
+                  Branding
+                </CardTitle>
+                <CardDescription>
+                  Upload your company logo (recommended size: 200x50 pixels).
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Input type="file" accept="image/*" onChange={handleLogoUpload} className="text-sm" />
+                {logo && (
+                  <div className="mt-4 p-4 border rounded-md bg-white flex items-center justify-center">
+                    <img src={logo} alt="Uploaded logo" className="max-h-16" />
+                  </div>
+                )}
+              </CardContent>
             </Card>
 
             {optimizationResult && (
@@ -184,13 +217,13 @@ export default function ProposalDashboard() {
       </div>
 
       <div className="hidden printable">
-        {selectedLayout && <PrintableView layoutId={selectedLayout} proposalContent={proposalContent} />}
+        {selectedLayout && <PrintableView layoutId={selectedLayout} proposalContent={proposalContent} logo={logo} />}
       </div>
     </div>
   );
 }
 
-const PrintableView = ({ layoutId, proposalContent }: { layoutId: string; proposalContent: string }) => {
+const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; proposalContent: string, logo: string | null }) => {
     const contentParagraphs = proposalContent.split('\n').filter(p => p.trim() !== '');
     return (
         <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
@@ -200,7 +233,11 @@ const PrintableView = ({ layoutId, proposalContent }: { layoutId: string; propos
                     <p className="text-slate-500 mt-2">Prepared for: Valued Client</p>
                     <p className="text-slate-500 text-sm">Date: {new Date().toLocaleDateString()}</p>
                 </div>
-                <GvaLogo className="h-12 w-auto" />
+                {logo ? (
+                  <img src={logo} alt="Company Logo" style={{ maxHeight: '50px' }} />
+                ) : (
+                  <GvaLogo className="h-12 w-auto" />
+                )}
             </header>
             <main className="mt-10">
                 <section>
