@@ -327,9 +327,11 @@ const RenderGeneratedContent = ({ content }: { content: string }) => {
     return contentParagraphs.map((p, i) => {
         if (p.startsWith('#')) {
             const level = (p.match(/#/g) || []).length;
-            const text = p.replace(/#/g, '').trim();
-            const HeadingTag = `h${level + 1}` as keyof JSX.IntrinsicElements;
-            return <HeadingTag key={i} className="font-headline font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-8">{text}</HeadingTag>;
+            if (level > 0 && level <= 6) {
+                const text = p.replace(/#/g, '').trim();
+                const HeadingTag = `h${level + 1}` as keyof JSX.IntrinsicElements;
+                return <HeadingTag key={i} className="font-headline font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-8">{text}</HeadingTag>;
+            }
         }
         return <p key={i}>{p.replace(/\*\*/g, '')}</p>
     });
