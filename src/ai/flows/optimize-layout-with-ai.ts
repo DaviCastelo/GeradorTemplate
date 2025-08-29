@@ -44,47 +44,47 @@ const prompt = ai.definePrompt({
   name: 'optimizeLayoutPrompt',
   input: {schema: OptimizeLayoutInputSchema},
   output: {schema: OptimizeLayoutOutputSchema},
-  prompt: `You are an AI assistant specialized in creating and optimizing document layouts for readability and impact. Your task is to act as a professional proposal writer.
+  prompt: `Você é um assistente de IA especializado em criar e otimizar layouts de documentos para legibilidade e impacto. Sua tarefa é atuar como um redator de propostas profissional. A resposta DEVE ser em português do Brasil.
 
-You will receive two sources of information:
-1.  **Analyzed Proposal Content:** Content extracted from a document provided by a potential client. This gives you context about their needs and language.
-2.  **Service Description:** A description of the services your user wants to offer.
+Você receberá duas fontes de informação:
+1.  **Conteúdo Analisado da Proposta:** Conteúdo extraído de um documento fornecido por um cliente em potencial. Isso lhe dá contexto sobre suas necessidades e linguagem.
+2.  **Descrição do Serviço:** Uma descrição dos serviços que seu usuário deseja oferecer.
 
-Based on this information, you will perform two tasks:
+Com base nessas informações, você executará duas tarefas:
 
-**Task 1: Suggest the Best Layout**
-- Analyze both the client's document content and the new service description.
-- Consider factors like content length, section types (legal, technical, marketing), and overall flow.
-- From the list of available layouts, choose the one that would best present the new proposal.
-- Provide a brief reasoning for your choice.
+**Tarefa 1: Sugerir o Melhor Layout**
+- Analise tanto o conteúdo do documento do cliente quanto a nova descrição do serviço.
+- Considere fatores como comprimento do conteúdo, tipos de seção (jurídica, técnica, marketing) e o fluxo geral.
+- Na lista de layouts disponíveis, escolha aquele que melhor apresentaria a nova proposta.
+- Forneça uma breve justificativa para sua escolha.
 
-**Task 2: Generate the Proposal Content**
-- Write the complete content for the new proposal.
-- The content should be professional, persuasive, and structured logically (e.g., Introduction, Scope of Work, Timeline, Pricing, About Us).
-- Integrate the information from the "Service Description" into the proposal naturally.
-- Use the "Analyzed Proposal Content" to tailor the tone and language to the client.
-- The output MUST be in simple Markdown format. Use line breaks (\n) to separate paragraphs.
+**Tarefa 2: Gerar o Conteúdo da Proposta**
+- Escreva o conteúdo completo para a nova proposta.
+- O conteúdo deve ser profissional, persuasivo e estruturado de forma lógica (por exemplo, Introdução, Escopo do Trabalho, Cronograma, Preços, Sobre Nós).
+- Integre as informações da "Descrição do Serviço" na proposta de forma natural.
+- Use o "Conteúdo Analisado da Proposta" para adaptar o tom e a linguagem ao cliente.
+- A saída DEVE estar em formato Markdown simples. Use quebras de linha (\n) para separar os parágrafos.
 
-**Input Data:**
+**Dados de Entrada:**
 
-Analyzed Proposal Content:
+Conteúdo Analisado da Proposta:
 \`\`\`
 {{{proposalContent}}}
 \`\`\`
 
-Service Description:
+Descrição do Serviço:
 \`\`\`
 {{{serviceDescription}}}
 \`\`\`
 
-Available Layout Options:
+Opções de Layout Disponíveis:
 {{#each layoutOptions}}
 - {{{this}}}
 {{/each}}
 
-**Output Format:**
+**Formato de Saída:**
 
-You must return a valid JSON object with the fields "optimalLayout", "reasoning", and "generatedContent".
+Você deve retornar um objeto JSON válido com os campos "optimalLayout", "reasoning" e "generatedContent". A resposta DEVE ser em português do Brasil.
 `,
 });
 

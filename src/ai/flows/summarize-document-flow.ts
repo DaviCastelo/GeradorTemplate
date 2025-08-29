@@ -32,21 +32,21 @@ const prompt = ai.definePrompt({
   name: 'summarizeDocumentPrompt',
   input: { schema: SummarizeDocumentInputSchema },
   output: { schema: SummarizeDocumentOutputSchema },
-  prompt: `You are an AI assistant skilled at analyzing business documents. Your task is to read the provided document content and generate a brief, insightful summary about the company or entity it represents.
+  prompt: `Você é um assistente de IA especializado em analisar documentos de negócios. Sua tarefa é ler o conteúdo do documento fornecido e gerar um resumo breve e perspicaz sobre a empresa ou entidade que ele representa. A resposta DEVE ser em português do Brasil.
 
-Focus on the following points:
-- What is the company's name?
-- What is their primary area of business or the main topic of the document?
-- What is the overall tone or purpose of the document (e.g., request for proposal, marketing material, technical specification)?
+Concentre-se nos seguintes pontos:
+- Qual é o nome da empresa?
+- Qual é a sua principal área de negócio ou o tópico principal do documento?
+- Qual é o tom geral ou o propósito do documento (por exemplo, solicitação de proposta, material de marketing, especificação técnica)?
 
-Synthesize this information into a short paragraph.
+Sintetize essas informações em um parágrafo curto.
 
-Document Content:
+Conteúdo do Documento:
 \`\`\`
 {{{documentContent}}}
 \`\`\`
 
-You must return a valid JSON object with the "summary" field.
+Você deve retornar um objeto JSON válido com o campo "summary". A resposta DEVE ser em português do Brasil.
 `,
 });
 
