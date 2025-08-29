@@ -62,7 +62,6 @@ export default function ProposalDashboard() {
       });
       return;
     }
-
     setIsLoading(true);
     setOptimizationResult(null);
 
@@ -76,7 +75,9 @@ export default function ProposalDashboard() {
       const recommendedOption = layoutOptions.find(o => o.name === result.optimalLayout);
       if (recommendedOption) {
         setSelectedLayout(recommendedOption.id);
-        document.getElementById(recommendedOption.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+         setTimeout(() => {
+          document.getElementById(recommendedOption.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
       }
       toast({
         title: 'Otimização Concluída!',
