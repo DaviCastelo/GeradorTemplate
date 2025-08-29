@@ -351,6 +351,31 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
 
     const renderLayout = () => {
         switch (layoutId) {
+            case 'classic-corporate':
+                return (
+                    <div className="font-body bg-white text-black flex relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
+                        <aside className="w-1/3 bg-slate-800 text-white p-8 flex flex-col justify-between">
+                            <div>
+                                {logo ? <img src={logo} alt="Logo" className="max-h-12 mb-12 invert brightness-0" /> : <GvaLogo className="h-12 w-auto mb-12" />}
+                                <h3 className="font-headline font-bold text-slate-300 tracking-wider">CONTATO</h3>
+                                <p className="text-sm text-slate-400 mt-2">proposta.gva.com</p>
+                                <p className="text-sm text-slate-400">(11) 98765-4321</p>
+                                <p className="text-sm text-slate-400">contato@gva.com</p>
+                            </div>
+                            <div>
+                                <h3 className="font-headline font-bold text-slate-300 tracking-wider">CLIENTE</h3>
+                                <p className="text-sm text-slate-400 mt-2">Nome do Cliente</p>
+                             </div>
+                        </aside>
+                        <div className="w-2/3 p-12">
+                            <header className="pb-8 printable-header">
+                                <p className="text-slate-500 text-sm">Data: {date}</p>
+                                <h1 className="font-headline text-5xl font-bold text-slate-800 mt-2">Proposta de Projeto</h1>
+                            </header>
+                            {mainContent}
+                        </div>
+                    </div>
+                );
             case 'modern-minimalist':
                 return (
                     <div className="font-body bg-white text-black relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
@@ -405,7 +430,7 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
                         {footer}
                     </div>
                 );
-            default: // classic-corporate, data-driven, creative-bold
+            default: // data-driven, creative-bold
                 return (
                     <div className="p-12 font-body bg-white text-black relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
                         {header}

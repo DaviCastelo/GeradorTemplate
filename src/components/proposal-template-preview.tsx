@@ -8,20 +8,23 @@ type ProposalTemplatePreviewProps = {
 
 const layouts: { [key: string]: React.ReactNode } = {
   "classic-corporate": (
-    <div className="flex flex-col gap-2 p-2 h-full bg-white">
-      <div className="flex items-center justify-between">
-        <div className="h-2 w-1/4 rounded-sm bg-slate-300" />
+    <div className="flex h-full bg-white">
+      <div className="w-1/3 bg-slate-800 p-2 flex flex-col justify-between">
         <GvaLogo className="h-3 w-8" />
+        <div className="space-y-1">
+            <div className="h-1 w-1/2 rounded-sm bg-slate-300" />
+            <div className="h-1 w-full rounded-sm bg-slate-300" />
+            <div className="h-1 w-3/4 rounded-sm bg-slate-300" />
+        </div>
       </div>
-      <div className="h-2 w-1/2 rounded-sm bg-slate-800" />
-      <div className="space-y-1 mt-2 flex-grow">
-        <div className="h-1.5 w-full rounded-sm bg-slate-300" />
-        <div className="h-1.5 w-full rounded-sm bg-slate-300" />
-        <div className="h-1.5 w-3/4 rounded-sm bg-slate-300" />
-        <div className="h-1.5 w-full rounded-sm bg-slate-300 mt-2" />
-        <div className="h-1.5 w-5/6 rounded-sm bg-slate-300" />
+      <div className="w-2/3 p-2 flex flex-col">
+        <div className="h-2 w-1/2 rounded-sm bg-slate-800" />
+        <div className="space-y-1 mt-2 flex-grow">
+            <div className="h-1.5 w-full rounded-sm bg-slate-300" />
+            <div className="h-1.5 w-5/6 rounded-sm bg-slate-300" />
+            <div className="h-1.5 w-full rounded-sm bg-slate-300 mt-2" />
+        </div>
       </div>
-      <div className="h-1 w-full rounded-sm bg-slate-400 mt-auto" />
     </div>
   ),
   "modern-minimalist": (
