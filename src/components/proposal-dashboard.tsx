@@ -356,7 +356,7 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
                     <div className="font-body bg-white text-black flex relative" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
                         <aside className="w-1/3 bg-slate-800 text-white p-8 flex flex-col justify-between">
                             <div>
-                                {logo ? <img src={logo} alt="Logo" className="max-h-12 mb-12 invert brightness-0" /> : <GvaLogo className="h-12 w-auto mb-12" />}
+                                {logo ? <img src={logo} alt="Logo" className="max-h-12 mb-12" /> : <GvaLogo className="h-12 w-auto mb-12" />}
                                 <h3 className="font-headline font-bold text-slate-300 tracking-wider">CONTATO</h3>
                                 <p className="text-sm text-slate-400 mt-2">proposta.gva.com</p>
                                 <p className="text-sm text-slate-400">(11) 98765-4321</p>
