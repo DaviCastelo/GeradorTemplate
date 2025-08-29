@@ -41,14 +41,6 @@ export default function ProposalDashboard() {
   const [fileName, setFileName] = useState<string | null>(null);
   const { toast } = useToast();
   
-  useEffect(() => {
-    // Quando o resultado da otimização estiver pronto e a impressão for solicitada,
-    // acionamos a janela de impressão.
-    if (optimizationResult) {
-      handlePrint();
-    }
-  }, [optimizationResult]);
-  
   const extractTextFromFile = async (file: File): Promise<string> => {
     let text = '';
     if (file.type === 'text/plain') {
@@ -143,9 +135,6 @@ export default function ProposalDashboard() {
       
       if (recommendedOption) {
         setSelectedLayout(recommendedOption.id);
-         setTimeout(() => {
-          document.getElementById(recommendedOption.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 100);
       }
       
       toast({
@@ -153,8 +142,11 @@ export default function ProposalDashboard() {
         description: `A IA recomenda o layout "${result.optimalLayout}". O download começará em breve.`,
       });
       
-      // Define o resultado da otimização, o que acionará o useEffect para imprimir
+      // Define o resultado da otimização e aciona a impressão após uma pequena pausa
       setOptimizationResult(result);
+      setTimeout(() => {
+        window.print();
+      }, 500); // Pausa para garantir que o DOM seja atualizado
 
     } catch (error) {
       console.error('Error optimizing layout:', error);
@@ -169,18 +161,15 @@ export default function ProposalDashboard() {
   };
   
   const handlePrint = () => {
-    if (!selectedLayout) {
+    if (!optimizationResult) {
        toast({
         variant: 'destructive',
-        title: 'Nenhum Layout Selecionado',
-        description: 'Por favor, selecione um layout para imprimir.',
+        title: 'Gere uma proposta primeiro',
+        description: 'Use o painel à esquerda para gerar uma proposta antes de exportar.',
       });
       return;
     }
-    // A impressão é acionada após uma pequena pausa para garantir que o DOM seja atualizado
-    setTimeout(() => {
-      window.print();
-    }, 500);
+    window.print();
   }
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -195,6 +184,7 @@ export default function ProposalDashboard() {
   };
 
   const proposalToPrint = useMemo(() => {
+    if (!optimizationResult) return null;
     return <PrintableView layoutId={selectedLayout} proposalContent={optimizationResult?.generatedContent ?? ''} logo={logo} />;
   }, [selectedLayout, optimizationResult, logo]);
 
@@ -262,6 +252,12 @@ export default function ProposalDashboard() {
                     rows={5}
                   />
                 </div>
+                 {!documentSummary && (
+                   <Button onClick={handleGenerateProposal} disabled={isGenerating} className="w-full">
+                      {isGenerating ? <Loader2 className="animate-spin" /> : <Wand2 />}
+                      <span>{isGenerating ? 'Gerando...' : 'Gerar Proposta'}</span>
+                    </Button>
+                 )}
               </CardContent>
             </Card>
             
