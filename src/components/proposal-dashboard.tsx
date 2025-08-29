@@ -6,12 +6,14 @@ import { optimizeLayout } from '@/ai/flows/optimize-layout-with-ai';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle, FileText, Loader2, Sparkles, Wand2, Image as ImageIcon, Upload, FileType } from 'lucide-react';
 import ProposalTemplatePreview from './proposal-template-preview';
 import { GvaLogo } from './logo';
 import { cn } from '@/lib/utils';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import { Input } from './ui/input';
+import { Textarea } from './ui/textarea';
+import { Label } from './ui/label';
 
 const layoutOptions = [
   { id: 'classic-corporate', name: 'Corporativo Clássico', description: 'Um layout atemporal e profissional para propostas formais.' },
@@ -24,6 +26,7 @@ const layoutOptions = [
 
 export default function ProposalDashboard() {
   const [proposalContent, setProposalContent] = useState('');
+  const [serviceDescription, setServiceDescription] = useState('');
   const [logo, setLogo] = useState<string | null>(null);
   const [optimizationResult, setOptimizationResult] = useState<OptimizeLayoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -51,11 +54,11 @@ export default function ProposalDashboard() {
   };
 
   const handleOptimize = async () => {
-    if (!proposalContent.trim()) {
+    if (!proposalContent.trim() && !serviceDescription.trim()) {
       toast({
         variant: 'destructive',
         title: 'Conteúdo vazio',
-        description: 'Por favor, faça o upload de um arquivo com o conteúdo da sua proposta antes de otimizar.',
+        description: 'Por favor, envie um arquivo ou descreva os serviços antes de otimizar.',
       });
       return;
     }
@@ -66,6 +69,7 @@ export default function ProposalDashboard() {
     try {
       const result = await optimizeLayout({
         proposalContent,
+        serviceDescription,
         layoutOptions: layoutOptions.map(o => o.name),
       });
       setOptimizationResult(result);
@@ -138,24 +142,43 @@ export default function ProposalDashboard() {
                   Otimizador de Layout com IA
                 </CardTitle>
                 <CardDescription>
-                  Faça o upload de um documento (PDF, TXT) para a IA analisar e encontrar o melhor layout.
+                  Forneça o máximo de detalhes para a IA gerar a melhor proposta.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <label htmlFor="proposal-file-upload" className="flex flex-col items-center justify-center w-full h-32 px-4 transition bg-white border-2 border-dashed rounded-lg cursor-pointer hover:border-primary/80">
-                    <div className="flex flex-col items-center justify-center pt-5 pb-6">
-                        <Upload className="w-8 h-8 mb-2 text-gray-500" />
-                        <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Clique para enviar</span> ou arraste</p>
-                        <p className="text-xs text-gray-500">PDF ou TXT</p>
-                    </div>
-                    <Input id="proposal-file-upload" type="file" className="hidden" accept=".pdf,.txt" onChange={handleFileChange} />
-                </label>
-                {fileName && <p className="mt-2 text-xs text-center text-gray-600">Arquivo: {fileName}</p>}
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="service-description" className="flex items-center gap-2 mb-2">
+                    <FileType className="w-4 h-4" />
+                    Descrição dos Serviços
+                  </Label>
+                  <Textarea
+                    id="service-description"
+                    placeholder="Descreva os serviços que você vai oferecer, o escopo, os entregáveis, etc."
+                    value={serviceDescription}
+                    onChange={(e) => setServiceDescription(e.target.value)}
+                    rows={5}
+                  />
+                </div>
+                 <div>
+                  <Label htmlFor="proposal-file-upload" className="flex items-center gap-2 mb-2">
+                    <Upload className="w-4 h-4" />
+                    Análise de Documento do Cliente (Opcional)
+                  </Label>
+                  <label htmlFor="proposal-file-upload" className="flex flex-col items-center justify-center w-full h-32 px-4 transition bg-white border-2 border-dashed rounded-lg cursor-pointer hover:border-primary/80">
+                      <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                          <Upload className="w-8 h-8 mb-2 text-gray-500" />
+                          <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Clique para enviar</span> ou arraste</p>
+                          <p className="text-xs text-gray-500">PDF ou TXT</p>
+                      </div>
+                      <Input id="proposal-file-upload" type="file" className="hidden" accept=".pdf,.txt" onChange={handleFileChange} />
+                  </label>
+                  {fileName && <p className="mt-2 text-xs text-center text-gray-600">Arquivo: {fileName}</p>}
+                </div>
               </CardContent>
               <CardFooter>
                 <Button onClick={handleOptimize} disabled={isLoading} className="w-full">
                   {isLoading ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                  <span>{isLoading ? 'Analisando...' : 'Otimizar Layout'}</span>
+                  <span>{isLoading ? 'Analisando...' : 'Otimizar e Gerar Proposta'}</span>
                 </Button>
               </CardFooter>
             </Card>
@@ -199,7 +222,7 @@ export default function ProposalDashboard() {
                 <AlertCircle className="h-4 w-4 text-primary/80" />
                 <AlertTitle className="font-headline text-primary/90">Como funciona</AlertTitle>
                 <AlertDescription className="text-primary/80">
-                  Nosso modelo de GenAI analisa a estrutura, o tamanho e os elementos-chave do seu conteúdo para sugerir o layout de proposta mais eficaz e legível entre as opções disponíveis.
+                  Nossa GenAI analisa a descrição dos serviços e o documento do cliente para criar uma proposta completa e sugerir o layout mais eficaz.
                 </AlertDescription>
               </Alert>
             )}
@@ -239,7 +262,7 @@ export default function ProposalDashboard() {
       </div>
 
       <div className="hidden printable">
-        {selectedLayout && <PrintableView layoutId={selectedLayout} proposalContent={proposalContent} logo={logo} />}
+        {selectedLayout && <PrintableView layoutId={selectedLayout} proposalContent={optimizationResult?.generatedContent || ''} logo={logo} />}
       </div>
     </div>
   );
@@ -252,6 +275,32 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
     useEffect(() => {
         setDate(new Date().toLocaleDateString('pt-BR'));
     }, []);
+
+    const renderContent = () => {
+      if (contentParagraphs.length > 0) {
+        return contentParagraphs.map((p, i) => <p key={i}>{p.replace(/(\*\*|###|##|#)/g, '')}</p>);
+      }
+      return (
+        <>
+          <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
+              1. Introdução
+          </h2>
+          <p>Este documento descreve nossa proposta para [Nome do Projeto]. Estamos confiantes de que nossa abordagem e experiência se alinham perfeitamente com seus requisitos e estamos entusiasmados com a perspectiva de parceria para alcançar seus objetivos.</p>
+          <p>Este é um texto de exemplo. O conteúdo gerado pela IA aparecerá aqui quando você usar o otimizador.</p>
+          
+          <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-10">
+              2. Escopo do Trabalho
+          </h2>
+          <p>O escopo do trabalho seria detalhado aqui. O layout selecionado, <strong>{layoutId}</strong>, influenciaria como diferentes seções como esta são estruturadas. Para esta visualização de impressão, estamos mostrando uma estrutura genérica.</p>
+           <ul className="list-disc list-inside">
+               <li>Fase 1: Descoberta e Planejamento</li>
+               <li>Fase 2: Design e Desenvolvimento</li>
+               <li>Fase 3: Teste e Implantação</li>
+               <li>Fase 4: Treinamento e Entrega</li>
+           </ul>
+        </>
+      );
+    }
 
     return (
         <div className="p-12 font-body bg-white text-black" style={{ width: '210mm', minHeight: '297mm', margin: '0 auto' }}>
@@ -269,32 +318,8 @@ const PrintableView = ({ layoutId, proposalContent, logo }: { layoutId: string; 
             </header>
             <main className="mt-10">
                 <section>
-                    <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
-                        1. Introdução
-                    </h2>
                     <div className="space-y-4 text-gray-700 leading-relaxed prose">
-                        {contentParagraphs.length > 0 ? (
-                            contentParagraphs.map((p, i) => <p key={i}>{p}</p>)
-                        ) : (
-                            <>
-                                <p>Este documento descreve nossa proposta para [Nome do Projeto]. Estamos confiantes de que nossa abordagem e experiência se alinham perfeitamente com seus requisitos e estamos entusiasmados com a perspectiva de parceria para alcançar seus objetivos.</p>
-                                <p>Este é um texto de exemplo. O conteúdo da sua proposta aparecerá aqui quando você o inserir no otimizador.</p>
-                            </>
-                        )}
-                    </div>
-                </section>
-                <section className="mt-10">
-                    <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
-                        2. Escopo do Trabalho
-                    </h2>
-                    <div className="space-y-4 text-gray-700 leading-relaxed prose">
-                       <p>O escopo do trabalho seria detalhado aqui. O layout selecionado, <strong>{layoutId}</strong>, influenciaria como diferentes seções como esta são estruturadas, talvez incorporando tabelas, listas ou destaques para ênfase. Para esta visualização de impressão, estamos mostrando uma estrutura genérica.</p>
-                       <ul className="list-disc list-inside">
-                           <li>Fase 1: Descoberta e Planejamento</li>
-                           <li>Fase 2: Design e Desenvolvimento</li>
-                           <li>Fase 3: Teste e Implantação</li>
-                           <li>Fase 4: Treinamento e Entrega</li>
-                       </ul>
+                        {renderContent()}
                     </div>
                 </section>
             </main>
