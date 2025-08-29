@@ -40,14 +40,12 @@ export default function ProposalDashboard() {
   const [selectedLayout, setSelectedLayout] = useState<string>(layoutOptions[0].id);
   const [fileName, setFileName] = useState<string | null>(null);
   const { toast } = useToast();
-  const shouldPrintRef = useRef(false);
-
+  
   useEffect(() => {
     // Quando o resultado da otimização estiver pronto e a impressão for solicitada,
     // acionamos a janela de impressão.
-    if (shouldPrintRef.current && optimizationResult) {
+    if (optimizationResult) {
       handlePrint();
-      shouldPrintRef.current = false; // Reseta o gatilho
     }
   }, [optimizationResult]);
   
@@ -141,7 +139,6 @@ export default function ProposalDashboard() {
         layoutOptions: layoutOptions.map(o => o.name),
       });
       
-      setOptimizationResult(result);
       const recommendedOption = layoutOptions.find(o => o.name === result.optimalLayout);
       
       if (recommendedOption) {
@@ -156,8 +153,8 @@ export default function ProposalDashboard() {
         description: `A IA recomenda o layout "${result.optimalLayout}". O download começará em breve.`,
       });
       
-      // Ativa o gatilho para imprimir assim que o estado for atualizado
-      shouldPrintRef.current = true;
+      // Define o resultado da otimização, o que acionará o useEffect para imprimir
+      setOptimizationResult(result);
 
     } catch (error) {
       console.error('Error optimizing layout:', error);
@@ -180,7 +177,10 @@ export default function ProposalDashboard() {
       });
       return;
     }
-    window.print();
+    // A impressão é acionada após uma pequena pausa para garantir que o DOM seja atualizado
+    setTimeout(() => {
+      window.print();
+    }, 500);
   }
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
