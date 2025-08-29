@@ -323,7 +323,7 @@ export default function ProposalDashboard() {
 }
 
 const RenderGeneratedContent = ({ content }: { content: string }) => {
-    if (!content) {
+    if (!content || content.trim() === 'N/A') {
         return (
             <>
                 <h2 className="font-headline text-2xl font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4">
@@ -345,17 +345,26 @@ const RenderGeneratedContent = ({ content }: { content: string }) => {
             </>
         );
     }
-    const contentParagraphs = content.split('\n').filter(p => p.trim() !== '');
-    return contentParagraphs.map((p, i) => {
-        if (p.startsWith('#')) {
-            const level = (p.match(/#/g) || []).length;
+    
+    // Divide o conteúdo em linhas, remove linhas vazias.
+    const lines = content.split(/\r?\n/).filter(line => line.trim() !== '');
+
+    return lines.map((line, i) => {
+        line = line.trim();
+        // Verifica se a linha é um título (começa com #)
+        if (line.startsWith('#')) {
+            const level = (line.match(/#/g) || []).length;
             if (level > 0 && level <= 6) {
-                const text = p.replace(/#/g, '').trim();
-                const HeadingTag = `h${level + 1}` as keyof JSX.IntrinsicElements;
+                const text = line.replace(/#/g, '').trim();
+                // O HTML só suporta h1 a h6.
+                const safeLevel = Math.max(1, Math.min(6, level));
+                const HeadingTag = `h${safeLevel + 1}` as keyof JSX.IntrinsicElements;
                 return <HeadingTag key={i} className="font-headline font-bold text-slate-700 border-b-2 border-slate-200 pb-2 mb-4 mt-8">{text}</HeadingTag>;
             }
         }
-        return <p key={i}>{p.replace(/\*\*/g, '')}</p>
+        // Se não for um título, trata como um parágrafo.
+        // Remove a sintaxe de negrito do Markdown para renderização simples.
+        return <p key={i}>{line.replace(/\*\*/g, '')}</p>;
     });
 };
 
